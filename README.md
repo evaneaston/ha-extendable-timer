@@ -9,8 +9,8 @@ Each timer you add is its own device. You get:
 - an **Extend** button that adds your configured chunk of time (10 minutes
   by default — pick any amount),
 - a **Cancel** button that stops the timer immediately,
-- a **`finished` device trigger** for automations that should fire when the
-  timer reaches zero,
+- **automation triggers** for every state change — started, extended,
+  canceled, finished,
 - and a matching **Lovelace card** that loads automatically — no separate
   install, no YAML required.
 
@@ -65,8 +65,9 @@ are standard buttons and a sensor — `button.press` and the usual
 
 ## Automations
 
-Each timer device exposes four device triggers — one per state change —
-selectable from the automation editor's trigger dropdown:
+Each timer exposes four triggers — one per state change — selectable
+from the automation editor's **Add trigger** dialog. Pick the timer's
+device as the target (areas and labels work too):
 
 | Trigger          | When it fires                                                |
 |------------------|--------------------------------------------------------------|
@@ -75,17 +76,34 @@ selectable from the automation editor's trigger dropdown:
 | Timer canceled   | Cancel pressed before the timer reached zero.                |
 | Timer finished   | The timer reached zero, including stale expiries that happened while HA was down. |
 
+In YAML:
+
+```yaml
+triggers:
+  - trigger: extendable_timer.finished
+    target:
+      device_id: <your timer device>
+```
+
 Pressing the Extend or Cancel buttons themselves also fires HA's
-standard `<name> Extend has been pressed` / `<name> Cancel has been
-pressed` button-device triggers — those track UI presses, while the
+standard button-pressed trigger — that tracks UI presses, while the
 four above track the resulting *state changes* (so pressing Cancel
 while the timer is already idle fires nothing).
 
-Each event carries `instance_name` and `config_entry_id` plus
-trigger-specific fields (`finishes_at`, `previous_finishes_at`,
-`extend_seconds`, `remaining_seconds`, `was_stale`, `staleness_seconds`)
-visible in the trigger's `trigger.event.data` when used as a YAML
-template variable.
+Each trigger exposes `instance_name` plus trigger-specific fields
+(`finishes_at`, `previous_finishes_at`, `extend_seconds`,
+`remaining_seconds`, `was_stale`, `staleness_seconds`) as template
+variables — e.g. `{{ trigger.extend_seconds }}` — along with
+`trigger.entity_id` for the timer that fired.
+
+### Legacy device triggers
+
+The original device triggers (`trigger: device` with a `type:` of
+`started` / `extended` / `canceled` / `finished`) still work, so
+existing automations keep running untouched. They no longer appear in
+the automation editor, though: Home Assistant 2026.7 replaced the
+trigger picker with one that only lists integration-provided triggers.
+The triggers above are the replacement.
 
 ## Compatibility
 

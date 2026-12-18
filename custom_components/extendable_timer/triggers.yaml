@@ -1,0 +1,9 @@
+.trigger_common: &trigger_common
+  target:
+    device:
+      integration: extendable_timer
+
+started: *trigger_common
+extended: *trigger_common
+canceled: *trigger_common
+finished: *trigger_common

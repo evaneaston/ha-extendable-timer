@@ -40,5 +40,23 @@
       "canceled": "Timer canceled",
       "finished": "Timer finished"
     }
+  },
+  "triggers": {
+    "started": {
+      "name": "Timer started",
+      "description": "Triggers when one or more extendable timers start counting from idle."
+    },
+    "extended": {
+      "name": "Timer extended",
+      "description": "Triggers when one or more running extendable timers have their finish time pushed out."
+    },
+    "canceled": {
+      "name": "Timer canceled",
+      "description": "Triggers when one or more running extendable timers are canceled before reaching zero."
+    },
+    "finished": {
+      "name": "Timer finished",
+      "description": "Triggers when one or more extendable timers reach zero."
+    }
   }
 }
